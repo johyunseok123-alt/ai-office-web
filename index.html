@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>현석 AI 비서실</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #e5e8ef;
+      --text: #191f28;
+      --sub: #6b7684;
+      --me-bg: #FEE500;
+      --muse-bg: #f1ebff;
+      --muse-border: #d8c8ff;
+      --pickle-bg: #e6faf5;
+      --pickle-border: #a7ebda;
+      --gemini-bg: #ffeef4;
+      --gemini-border: #ffc7dc;
+      --accent: #3182f6;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg); color: var(--text);
+      overflow-x: hidden;
+    }
+    .app {
+      max-width: 520px; margin: 0 auto; height: 100dvh;
+      display: flex; flex-direction: column; background: var(--surface);
+      border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    }
+    /* Login Gate */
+    .login-gate {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center; gap: 16px;
+    }
+    .login-gate h1 { margin: 0; font-size: 22px; }
+    .login-gate p { margin: 0; color: var(--sub); font-size: 14px; line-height: 1.5; }
+    .hidden { display: none !important; }
+
+    /* Compact Header + Participant Bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px; border-bottom: 1px solid var(--border); background: #fff;
+      flex-shrink: 0;
+    }
+    .topbar-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .logout-btn {
+      font-size: 12px; color: var(--sub); background: #f2f4f7; border: none;
+      padding: 5px 9px; border-radius: 8px; cursor: pointer;
+    }
+    .members-bar {
+      display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-bottom: 1px solid var(--border); background: #fafbfc;
+      font-size: 11px; overflow-x: auto; white-space: nowrap; flex-shrink: 0;
+    }
+    .member-chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+      border-radius: 999px; font-weight: 600; border: 1px solid transparent;
+    }
+    .m-me { background: var(--me-bg); color: #3c1e1e; }
+    .m-muse { background: var(--muse-bg); border-color: var(--muse-border); color: #5330a6; }
+    .m-pickle { background: var(--pickle-bg); border-color: var(--pickle-border); color: #0b6e58; }
+    .m-gemini { background: var(--gemini-bg); border-color: var(--gemini-border); color: #a82257; }
+
+    /* Tabs */
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border);
+      background: #fff; flex-shrink: 0;
+    }
+    .tab-btn {
+      padding: 10px 6px; font-size: 13px; font-weight: 600; border: none;
+      background: transparent; color: var(--sub); cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* Status bar */
+    .status-line {
+      padding: 5px 12px; font-size: 11px; color: var(--sub); background: #f8f9fb;
+      border-bottom: 1px solid var(--border); display: flex; justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    /* Main Feed */
+    .feed {
+      flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+      background: #eef2f6;
+    }
+    .msg-row { display: flex; gap: 8px; align-items: flex-start; max-width: 100%; }
+    .msg-row.right { flex-direction: row-reverse; }
+    .avatar {
+      width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
+    }
+    .av-me { background: var(--me-bg); color: #3c1e1e; }
+    .av-muse { background: var(--muse-bg); color: #5330a6; border: 1px solid var(--muse-border); }
+    .av-pickle { background: var(--pickle-bg); color: #0b6e58; border: 1px solid var(--pickle-border); }
+    .av-gemini { background: var(--gemini-bg); color: #a82257; border: 1px solid var(--gemini-border); }
+
+    .bubble-wrap { display: flex; flex-direction: column; gap: 3px; max-width: 78%; }
+    .msg-row.right .bubble-wrap { align-items: flex-end; }
+    .sender-line {
+      font-size: 11px; font-weight: 600; color: var(--sub);
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    }
+    .turn-badge {
+      font-size: 10px; padding: 1px 6px; border-radius: 999px;
+      background: #e2e8f0; color: #334155; font-weight: 700;
+    }
+    .bubble {
+      padding: 9px 12px; border-radius: 14px; font-size: 14px; line-height: 1.48;
+      white-space: pre-wrap; word-break: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .b-me { background: var(--me-bg); color: #191f28; border-top-right-radius: 4px; }
+    .b-muse { background: var(--muse-bg); border: 1px solid var(--muse-border); border-top-left-radius: 4px; }
+    .b-pickle { background: var(--pickle-bg); border: 1px solid var(--pickle-border); border-top-left-radius: 4px; }
+    .b-gemini { background: var(--gemini-bg); border: 1px solid var(--gemini-border); border-top-left-radius: 4px; }
+
+    .relay-pill {
+      align-self: center; font-size: 11px; color: #475569; background: rgba(255,255,255,0.85);
+      border: 1px solid #cbd5e1; border-radius: 999px; padding: 3px 10px; margin: 2px 0;
+    }
+    .time-txt { font-size: 10px; color: #8b95a1; }
+
+    /* Directive panel */
+    .directive-box {
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+      flex: 1; overflow-y: auto; background: #f8f9fb;
+    }
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      font-size: 13px; line-height: 1.45;
+    }
+
+    /* Bottom fixed composer */
+    .composer {
+      border-top: 1px solid var(--border); background: #fff;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
+    }
+    .controls-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    }
+    .mode-toggle {
+      display: inline-flex; background: #f2f4f7; border-radius: 9px; padding: 2px; gap: 2px;
+    }
+    .mode-btn {
+      border: none; background: transparent; padding: 4px 9px; border-radius: 7px;
+      font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer;
+    }
+    .mode-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    .turn-pills { display: inline-flex; gap: 4px; }
+    .turn-pill {
+      border: 1px solid var(--border); background: #fff; color: var(--sub);
+      border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .turn-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .mention-row { display: flex; gap: 5px; overflow-x: auto; }
+    .mention-chip {
+      border: 1px solid var(--border); background: #fafbfc; border-radius: 999px;
+      padding: 2px 8px; font-size: 11px; color: var(--sub); cursor: pointer;
+    }
+    .input-row { display: flex; gap: 6px; align-items: flex-end; }
+    textarea {
+      flex: 1; resize: none; border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 11px; font-size: 14px; font-family: inherit; max-height: 92px; min-height: 40px;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+    .send-btn {
+      background: var(--accent); color: #fff; border: none; border-radius: 12px;
+      padding: 0 14px; height: 40px; font-size: 14px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+    .send-btn:disabled { opacity: 0.5; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Google Login Gate -->
+  <div id="loginGate" class="login-gate">
+    <h1>🤖 현석 AI 비서실</h1>
+    <p>허용된 Google 계정으로 로그인하면<br/>척척이 · 피클 · 제미나이 비서실에 입장해요.</p>
+    <div id="gSignInBtn"></div>
+    <p id="loginErr" style="color:#e11d48;font-size:12px;"></p>
+  </div>
+
+  <!-- Main Workspace -->
+  <div id="mainApp" class="hidden" style="display:flex;flex-direction:column;height:100%;">
+    <div class="topbar">
+      <div class="topbar-title">🏢 현석 AI 비서실</div>
+      <button class="logout-btn" id="logoutBtn">로그아웃</button>
+    </div>
+    <div class="members-bar">
+      <span class="member-chip m-me">👑 현석이</span>
+      <span class="member-chip m-muse">🌿 척척이</span>
+      <span class="member-chip m-pickle">🥒 피클</span>
+      <span class="member-chip m-gemini">✨ 제미나이</span>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="room">💬 에이전트 채팅방</button>
+      <button class="tab-btn" data-tab="direct">📌 비서실 지시</button>
+    </div>
+    <div class="status-line">
+      <span id="statusText">다음 답변을 기다려요</span>
+      <span id="syncText">동기화 대기</span>
+    </div>
+
+    <!-- Tab 1: Agent Room -->
+    <div id="roomFeed" class="feed"></div>
+
+    <!-- Tab 2: Direct Instruction -->
+    <div id="directPanel" class="directive-box hidden">
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:6px;">대상 선택 · 1회 지시</div>
+        <select id="directTarget" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);margin-bottom:8px;">
+          <option value="agent-room">🌿 척척이 (블로그·지식iN·SNS·리서치)</option>
+          <option value="pickle">🥒 피클 (결제·미니앱·구글폼·브라우저)</option>
+          <option value="gemini">✨ 제미나이 (400자+ 기획·검수)</option>
+        </select>
+        <div style="font-size:12px;color:var(--sub);">아래 입력창에서 지시하면 25초마다 답변을 확인하고 화면에 띄우면 즉시 확인(ack) 처리해요.</div>
+      </div>
+      <div id="directList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- Bottom Fixed Composer -->
+    <div class="composer">
+      <div class="controls-row" id="roomControls">
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="modeSingle">💬 1회 질문</button>
+          <button class="mode-btn" id="modeMeeting">🤝 자동 회의</button>
+        </div>
+        <div class="turn-pills hidden" id="turnPills">
+          <button class="turn-pill" data-turns="4">4턴</button>
+          <button class="turn-pill" data-turns="6">6턴</button>
+          <button class="turn-pill" data-turns="8">8턴</button>
+        </div>
+      </div>
+      <div class="mention-row">
+        <button class="mention-chip" data-mention="@척척이 ">@척척이</button>
+        <button class="mention-chip" data-mention="@피클 ">@피클</button>
+        <button class="mention-chip" data-mention="@제미나이 ">@제미나이</button>
+      </div>
+      <div class="input-row">
+        <textarea id="msgInput" rows="1" placeholder="메시지나 지시 내용을 입력하세요"></textarea>
+        <button class="send-btn" id="sendBtn">전송</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const CFG = window.AI_OFFICE_CONFIG || {};
+  const TOKEN_KEY = "ai_office_session_token";
+  const MODE_KEY = "ai_office_mode";
+  const TURNS_KEY = "ai_office_meeting_turns";
+
+  let activeTab = "room";
+  let mode = sessionStorage.getItem(MODE_KEY) || "single";
+  let meetingTurns = parseInt(sessionStorage.getItem(TURNS_KEY) || "4", 10);
+  if (![4, 6, 8].includes(meetingTurns)) meetingTurns = 4;
+
+  let roomTimer = null;
+  let directTimer = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function getToken() { return sessionStorage.getItem(TOKEN_KEY) || ""; }
+  function setToken(t) { sessionStorage.setItem(TOKEN_KEY, t); }
+  function clearToken() { sessionStorage.removeItem(TOKEN_KEY); }
+
+  function logout() {
+    clearToken();
+    if (roomTimer) clearInterval(roomTimer);
+    if (directTimer) clearInterval(directTimer);
+    $("mainApp").classList.add("hidden");
+    $("loginGate").classList.remove("hidden");
+  }
+
+  async function apiFetch(path, opts = {}) {
+    const token = getToken();
+    const res = await fetch(`${CFG.RELAY_BASE_URL}${path}`, {
+      ...opts,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { "Authorization": `Bearer ${token}` } : {}),
+        ...(opts.headers || {}),
+      },
+    });
+    if (res.status === 401) {
+      logout();
+      throw new Error("Unauthorized");
+    }
+    return res;
+  }
+
+  window.onGoogleCredential = async (response) => {
+    try {
+      $("loginErr").textContent = "";
+      const res = await fetch(`${CFG.RELAY_BASE_URL}/api/auth/google`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id_token: response.credential }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.token) {
+        $("loginErr").textContent = data.detail || "로그인 권한이 없습니다.";
+        return;
+      }
+      setToken(data.token);
+      enterApp();
+    } catch (e) {
+      $("loginErr").textContent = "서버 연결에 실패했습니다.";
+    }
+  };
+
+  function initGoogle() {
+    if (window.google && google.accounts && google.accounts.id && CFG.GOOGLE_CLIENT_ID) {
+      google.accounts.id.initialize({
+        client_id: CFG.GOOGLE_CLIENT_ID,
+        callback: window.onGoogleCredential,
+      });
+      google.accounts.id.renderButton($("gSignInBtn"), { theme: "outline", size: "large", width: 260 });
+    } else {
+      setTimeout(initGoogle, 300);
+    }
+  }
+
+  function updateComposerUI() {
+    const isMeeting = activeTab === "room" && mode === "meeting";
+    $("roomControls").classList.toggle("hidden", activeTab !== "room");
+    $("modeSingle").classList.toggle("active", mode === "single");
+    $("modeMeeting").classList.toggle("active", mode === "meeting");
+    $("turnPills").classList.toggle("hidden", !isMeeting);
+    document.querySelectorAll(".turn-pill").forEach((b) => {
+      b.classList.toggle("active", parseInt(b.dataset.turns, 10) === meetingTurns);
+    });
+    if (activeTab === "direct") {
+      $("msgInput").placeholder = "선택한 비서에게 1회 지시할 내용을 입력하세요";
+    } else if (isMeeting) {
+      $("msgInput").placeholder = `🤝 자동 회의 (${meetingTurns}턴) 주제를 입력하세요`;
+    } else {
+      $("msgInput").placeholder = "💬 1회 질문 메시지를 입력하세요";
+    }
+  }
+
+  const META = {
+    "web": { name: "현석이", av: "현", avCls: "av-me", bCls: "b-me", right: true },
+    "agent-room": { name: "척척이", av: "척", avCls: "av-muse", bCls: "b-muse", right: false },
+    "pickle": { name: "피클", av: "피", avCls: "av-pickle", bCls: "b-pickle", right: false },
+    "gemini": { name: "제미나이", av: "제", avCls: "av-gemini", bCls: "b-gemini", right: false },
+  };
+
+  function fmtTime(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    return d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
+  }
+
+  function appendMsg(container, who, text, timeStr, badgeText) {
+    const m = META[who] || META["agent-room"];
+    const row = document.createElement("div");
+    row.className = "msg-row" + (m.right ? " right" : "");
+    row.innerHTML = `
+      <div class="avatar ${m.avCls}">${m.av}</div>
+      <div class="bubble-wrap">
+        <div class="sender-line">
+          <span>${m.name}</span>
+          ${badgeText ? `<span class="turn-badge">${badgeText}</span>` : ""}
+          <span class="time-txt">${timeStr || ""}</span>
+        </div>
+        <div class="bubble ${m.bCls}"></div>
+      </div>`;
+    row.querySelector(".bubble").textContent = text;
+    container.appendChild(row);
+  }
+
+  function renderFeed(items) {
+    const feed = $("roomFeed");
+    const nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
+    feed.innerHTML = "";
+    let hasPending = false;
+
+    for (const it of items) {
+      if (it.status === "pending") hasPending = true;
+      const isMeeting = (it.max_turns || 1) >= 2;
+      const badge = isMeeting ? `회의 ${it.turn_index}/${it.max_turns}` : "";
+
+      if (it.turn_index === 1) {
+        const cleanTopic = (it.topic || it.message || "").replace(/^\[자동 회의 \d+\/\d+\]\s*주제:\s*/i, "");
+        appendMsg(feed, "web", cleanTopic, fmtTime(it.created_at), badge);
+      } else if (isMeeting) {
+        const targetName = (META[it.source] || {}).name || it.source;
+        const pill = document.createElement("div");
+        pill.className = "relay-pill";
+        pill.textContent = `🤝 회의 ${it.turn_index}/${it.max_turns} · ${targetName}에게 전달 중`;
+        feed.appendChild(pill);
+      }
+
+      if (it.status === "done" && it.reply) {
+        appendMsg(feed, it.source, it.reply, fmtTime(it.replied_at), badge);
+      }
+    }
+    $("statusText").textContent = hasPending ? "다음 답변을 기다려요" : "대화 대기 중";
+    $("syncText").textContent = `동기화 ${new Date().toLocaleTimeString("ko-KR", { hour12: false })}`;
+    if (nearBottom) feed.scrollTop = feed.scrollHeight;
+  }
+
+  async function loadFeed() {
+    try {
+      const res = await apiFetch("/api/agent-chat/feed?limit=200");
+      const data = await res.json();
+      if (data.ok) renderFeed(data.items || []);
+    } catch (_) {}
+  }
+
+  async function loadDirect() {
+    try {
+      const res = await apiFetch("/api/muse-chat/replies?limit=30");
+      const data = await res.json();
+      const list = $("directList");
+      list.innerHTML = "";
+      const toAck = [];
+      for (const it of (data.items || [])) {
+        if (!it.acked) toAck.push(it.id);
+        const card = document.createElement("div");
+        card.className = "card";
+        const who = (META[it.source] || {}).name || it.source;
+        card.innerHTML = `
+          <div style="font-size:11px;color:var(--sub);margin-bottom:4px;">${who} · ${fmtTime(it.replied_at)}</div>
+          <div style="font-weight:600;margin-bottom:6px;"></div>
+          <div style="white-space:pre-wrap;"></div>`;
+        card.children[1].textContent = it.message;
+        card.children[2].textContent = it.reply || "";
+        list.appendChild(card);
+      }
+      if (toAck.length > 0) {
+        await apiFetch("/api/muse-chat/ack", {
+          method: "POST",
+          body: JSON.stringify({ ids: toAck }),
+        });
+      }
+    } catch (_) {}
+  }
+
+  async function sendMsg() {
+    const txt = $("msgInput").value.trim();
+    if (!txt) return;
+    $("sendBtn").disabled = true;
+    try {
+      const payload = activeTab === "direct"
+        ? { message: txt, source: $("directTarget").value, meeting_turns: 1 }
+        : { message: txt, source: "agent-room", meeting_turns: mode === "meeting" ? meetingTurns : 1 };
+      const res = await apiFetch("/api/muse-chat/send", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        $("msgInput").value = "";
+        await loadFeed();
+        if (activeTab === "direct") await loadDirect();
+      }
+    } finally {
+      $("sendBtn").disabled = false;
+    }
+  }
+
+  function enterApp() {
+    $("loginGate").classList.add("hidden");
+    $("mainApp").classList.remove("hidden");
+    updateComposerUI();
+    loadFeed();
+    loadDirect();
+    if (roomTimer) clearInterval(roomTimer);
+    if (directTimer) clearInterval(directTimer);
+    roomTimer = setInterval(loadFeed, 28000);
+    directTimer = setInterval(loadDirect, 25000);
+  }
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      $("roomFeed").classList.toggle("hidden", activeTab !== "room");
+      $("directPanel").classList.toggle("hidden", activeTab !== "direct");
+      updateComposerUI();
+      if (activeTab === "direct") loadDirect();
+    });
+  });
+
+  $("modeSingle").addEventListener("click", () => {
+    mode = "single"; sessionStorage.setItem(MODE_KEY, mode); updateComposerUI();
+  });
+  $("modeMeeting").addEventListener("click", () => {
+    mode = "meeting"; sessionStorage.setItem(MODE_KEY, mode); updateComposerUI();
+  });
+  document.querySelectorAll(".turn-pill").forEach((p) => {
+    p.addEventListener("click", () => {
+      meetingTurns = parseInt(p.dataset.turns, 10);
+      sessionStorage.setItem(TURNS_KEY, String(meetingTurns));
+      updateComposerUI();
+    });
+  });
+  document.querySelectorAll(".mention-chip").forEach((c) => {
+    c.addEventListener("click", () => {
+      $("msgInput").value += c.dataset.mention;
+      $("msgInput").focus();
+    });
+  });
+  $("sendBtn").addEventListener("click", sendMsg);
+  $("logoutBtn").addEventListener("click", logout);
+
+  if (getToken()) {
+    enterApp();
+  } else {
+    initGoogle();
+  }
+})();
+</script>
+</body>
+</html>
