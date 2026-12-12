@@ -322,6 +322,13 @@
         return;
       }
       setToken(data.token);
+      const appRedirect = sessionStorage.getItem("ai_office_app_redirect") || "";
+      if (appRedirect && appRedirect.startsWith("ai-office://")) {
+        sessionStorage.removeItem("ai_office_app_redirect");
+        const sep = appRedirect.includes("?") ? "&" : "?";
+        window.location.href = `${appRedirect}${sep}token=${encodeURIComponent(data.token)}`;
+        return;
+      }
       enterApp();
     } catch (e) {
       $("loginErr").textContent = "서버 연결에 실패했습니다.";
@@ -537,6 +544,17 @@
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  const qs = new URLSearchParams(window.location.search);
+  const qsRedirect = qs.get("app_redirect");
+  if (qsRedirect && qsRedirect.startsWith("ai-office://")) {
+    sessionStorage.setItem("ai_office_app_redirect", qsRedirect);
+  }
+  const qsToken = qs.get("token");
+  if (qsToken) {
+    setToken(qsToken);
+    window.history.replaceState({}, "", window.location.pathname);
   }
 
   if (getToken()) {
