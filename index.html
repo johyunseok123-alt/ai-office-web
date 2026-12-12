@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="color-scheme" content="light only" />
-  <meta name="theme-color" content="#BACEE0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+  <meta name="theme-color" content="#FFFFFF" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="./manifest.json" />
@@ -18,12 +19,12 @@
   <script src="./config.js"></script>
   <style>
     :root {
-      color-scheme: light only;
-      --bg: #BACEE0;
-      --surface: #BACEE0;
-      --border: #A8BDD0;
-      --text: #191919;
-      --sub: #556270;
+      color-scheme: light;
+      --bg: #F8FAFC;
+      --surface: #F8FAFC;
+      --border: #E2E8F0;
+      --text: #1E293B;
+      --sub: #64748B;
       --me-bg: #FEE500;
       --muse-bg: #FFFFFF;
       --muse-border: #D8C8FF;
@@ -31,7 +32,7 @@
       --pickle-border: #A7EBDA;
       --gemini-bg: #FFFFFF;
       --gemini-border: #FFC7DC;
-      --accent: #3C1E1E;
+      --accent: #3B82F6;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -49,7 +50,7 @@
     /* Login Gate */
     .login-gate {
       flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px; text-align: center; gap: 16px; background: #BACEE0;
+      padding: 24px; text-align: center; gap: 16px; background: #F8FAFC;
     }
     .login-gate h1 { margin: 0; font-size: 22px; color: #191919; }
     .login-gate p { margin: 0; color: #3D4A56; font-size: 14px; line-height: 1.5; }
@@ -58,7 +59,7 @@
     /* Compact Header + Participant Bar */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 14px; border-bottom: 1px solid rgba(0,0,0,0.06); background: #BACEE0;
+      padding: 10px 14px; border-bottom: 1px solid #E2E8F0; background: #FFFFFF;
       flex-shrink: 0;
     }
     .topbar-title { font-weight: 700; font-size: 16px; color: #191919; display: flex; align-items: center; gap: 6px; }
@@ -102,7 +103,7 @@
     /* Main Feed - KakaoTalk Sky Blue */
     .feed {
       flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 11px;
-      background: #BACEE0;
+      background: #F1F5F9;
     }
     .msg-row { display: flex; gap: 8px; align-items: flex-start; max-width: 100%; }
     .msg-row.right { flex-direction: row-reverse; }
