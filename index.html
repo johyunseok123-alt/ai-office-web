@@ -394,7 +394,7 @@
     const nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
     feed.innerHTML = "";
     let hasPending = false;
-    let lastUserKey = "";
+    const lastSeenByText = {};
 
     for (const it of items) {
       if (it.status === "pending") hasPending = true;
@@ -403,11 +403,12 @@
 
       if (it.turn_index === 1) {
         const cleanTopic = (it.topic || it.message || "").replace(/^\[자동 회의 \d+\/\d+\]\s*주제:\s*/i, "");
-        const tsBucket = it.created_at ? Math.floor(new Date(it.created_at).getTime() / 5000) : 0;
-        const userKey = isMeeting ? `m:${it.meeting_id}` : `s:${cleanTopic}:${tsBucket}`;
-        if (userKey !== lastUserKey) {
+        const tsMs = it.created_at ? new Date(it.created_at).getTime() : 0;
+        const userKey = isMeeting ? `m:${it.meeting_id}` : `s:${cleanTopic}`;
+        const prevMs = lastSeenByText[userKey] ?? -1;
+        if (prevMs < 0 || (!isMeeting && Math.abs(tsMs - prevMs) > 30000)) {
           appendMsg(feed, "web", cleanTopic, fmtTime(it.created_at), badge);
-          lastUserKey = userKey;
+          lastSeenByText[userKey] = tsMs;
         }
       } else if (isMeeting) {
         const targetName = (META[it.source] || {}).name || it.source;
