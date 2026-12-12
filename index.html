@@ -210,7 +210,10 @@
   <div id="mainApp" class="hidden" style="display:flex;flex-direction:column;height:100%;">
     <div class="topbar">
       <div class="topbar-title">🏢 현석 AI 비서실</div>
-      <button class="logout-btn" id="logoutBtn">로그아웃</button>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="logout-btn" id="refreshBtn" onclick="window.location.href=window.location.pathname+'?v='+Date.now()">🔄</button>
+        <button class="logout-btn" id="logoutBtn">로그아웃</button>
+      </div>
     </div>
     <div class="members-bar">
       <span class="member-chip m-me">👑 현석이</span>
