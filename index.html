@@ -3,141 +3,147 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#111827" />
+  <meta name="theme-color" content="#BACEE0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>현석 AI 비서실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="./config.js"></script>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --border: #e5e8ef;
-      --text: #191f28;
-      --sub: #6b7684;
+      --bg: #BACEE0;
+      --surface: #BACEE0;
+      --border: #A8BDD0;
+      --text: #191919;
+      --sub: #556270;
       --me-bg: #FEE500;
-      --muse-bg: #f1ebff;
-      --muse-border: #d8c8ff;
-      --pickle-bg: #e6faf5;
-      --pickle-border: #a7ebda;
-      --gemini-bg: #ffeef4;
-      --gemini-border: #ffc7dc;
-      --accent: #3182f6;
+      --muse-bg: #FFFFFF;
+      --muse-border: #D8C8FF;
+      --pickle-bg: #FFFFFF;
+      --pickle-border: #A7EBDA;
+      --gemini-bg: #FFFFFF;
+      --gemini-border: #FFC7DC;
+      --accent: #3C1E1E;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+      font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg); color: var(--text);
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
     .app {
       max-width: 520px; margin: 0 auto; height: 100dvh;
       display: flex; flex-direction: column; background: var(--surface);
-      border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+      border-left: 1px solid rgba(0,0,0,0.06); border-right: 1px solid rgba(0,0,0,0.06);
     }
     /* Login Gate */
     .login-gate {
       flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px; text-align: center; gap: 16px;
+      padding: 24px; text-align: center; gap: 16px; background: #BACEE0;
     }
-    .login-gate h1 { margin: 0; font-size: 22px; }
-    .login-gate p { margin: 0; color: var(--sub); font-size: 14px; line-height: 1.5; }
+    .login-gate h1 { margin: 0; font-size: 22px; color: #191919; }
+    .login-gate p { margin: 0; color: #3D4A56; font-size: 14px; line-height: 1.5; }
     .hidden { display: none !important; }
 
     /* Compact Header + Participant Bar */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 12px; border-bottom: 1px solid var(--border); background: #fff;
+      padding: 10px 14px; border-bottom: 1px solid rgba(0,0,0,0.06); background: #BACEE0;
       flex-shrink: 0;
     }
-    .topbar-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .topbar-title { font-weight: 700; font-size: 16px; color: #191919; display: flex; align-items: center; gap: 6px; }
     .logout-btn {
-      font-size: 12px; color: var(--sub); background: #f2f4f7; border: none;
-      padding: 5px 9px; border-radius: 8px; cursor: pointer;
+      font-size: 12px; color: #3C1E1E; background: rgba(255,255,255,0.75); border: none;
+      padding: 5px 10px; border-radius: 8px; cursor: pointer; font-weight: 500;
     }
     .members-bar {
       display: flex; align-items: center; gap: 6px; padding: 6px 12px;
-      border-bottom: 1px solid var(--border); background: #fafbfc;
+      border-bottom: 1px solid rgba(0,0,0,0.05); background: rgba(255,255,255,0.65);
       font-size: 11px; overflow-x: auto; white-space: nowrap; flex-shrink: 0;
     }
     .member-chip {
-      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
-      border-radius: 999px; font-weight: 600; border: 1px solid transparent;
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px;
+      border-radius: 999px; font-weight: 700; border: 1px solid transparent;
     }
-    .m-me { background: var(--me-bg); color: #3c1e1e; }
-    .m-muse { background: var(--muse-bg); border-color: var(--muse-border); color: #5330a6; }
-    .m-pickle { background: var(--pickle-bg); border-color: var(--pickle-border); color: #0b6e58; }
-    .m-gemini { background: var(--gemini-bg); border-color: var(--gemini-border); color: #a82257; }
+    .m-me { background: #FEE500; color: #3C1E1E; }
+    .m-muse { background: #F1EBFF; border-color: #D8C8FF; color: #5330A6; }
+    .m-pickle { background: #E6FAF5; border-color: #A7EBDA; color: #0B6E58; }
+    .m-gemini { background: #FFEEF4; border-color: #FFC7DC; color: #A82257; }
 
     /* Tabs */
     .tabs {
-      display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border);
-      background: #fff; flex-shrink: 0;
+      display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid rgba(0,0,0,0.06);
+      background: #FFFFFF; flex-shrink: 0;
     }
     .tab-btn {
-      padding: 10px 6px; font-size: 13px; font-weight: 600; border: none;
-      background: transparent; color: var(--sub); cursor: pointer;
+      padding: 10px 6px; font-size: 13px; font-weight: 700; border: none;
+      background: transparent; color: #7A8694; cursor: pointer;
       border-bottom: 2px solid transparent;
     }
-    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-btn.active { color: #191919; border-bottom-color: #FEE500; background: #FFFDF0; }
 
     /* Status bar */
     .status-line {
-      padding: 5px 12px; font-size: 11px; color: var(--sub); background: #f8f9fb;
-      border-bottom: 1px solid var(--border); display: flex; justify-content: space-between;
+      padding: 5px 12px; font-size: 11px; color: #4A5562; background: rgba(255,255,255,0.45);
+      border-bottom: 1px solid rgba(0,0,0,0.04); display: flex; justify-content: space-between;
       flex-shrink: 0;
     }
 
-    /* Main Feed */
+    /* Main Feed - KakaoTalk Sky Blue */
     .feed {
-      flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px;
-      background: #eef2f6;
+      flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 11px;
+      background: #BACEE0;
     }
     .msg-row { display: flex; gap: 8px; align-items: flex-start; max-width: 100%; }
     .msg-row.right { flex-direction: row-reverse; }
     .avatar {
-      width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
+      width: 34px; height: 34px; border-radius: 13px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
     }
-    .av-me { background: var(--me-bg); color: #3c1e1e; }
-    .av-muse { background: var(--muse-bg); color: #5330a6; border: 1px solid var(--muse-border); }
-    .av-pickle { background: var(--pickle-bg); color: #0b6e58; border: 1px solid var(--pickle-border); }
-    .av-gemini { background: var(--gemini-bg); color: #a82257; border: 1px solid var(--gemini-border); }
+    .av-me { background: #FEE500; color: #3C1E1E; }
+    .av-muse { background: #FFFFFF; color: #5330A6; border: 1.5px solid #C4B5FD; }
+    .av-pickle { background: #FFFFFF; color: #0B6E58; border: 1.5px solid #6EE7B7; }
+    .av-gemini { background: #FFFFFF; color: #A82257; border: 1.5px solid #F9A8D4; }
 
-    .bubble-wrap { display: flex; flex-direction: column; gap: 3px; max-width: 78%; }
+    .bubble-wrap { display: flex; flex-direction: column; gap: 4px; max-width: 78%; }
     .msg-row.right .bubble-wrap { align-items: flex-end; }
     .sender-line {
-      font-size: 11px; font-weight: 600; color: var(--sub);
+      font-size: 11.5px; font-weight: 700; color: #2D3748;
       display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
     }
     .turn-badge {
       font-size: 10px; padding: 1px 6px; border-radius: 999px;
-      background: #e2e8f0; color: #334155; font-weight: 700;
+      background: rgba(255,255,255,0.75); color: #334155; font-weight: 700;
     }
     .bubble {
-      padding: 9px 12px; border-radius: 14px; font-size: 14px; line-height: 1.48;
-      white-space: pre-wrap; word-break: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      padding: 9px 13px; border-radius: 14px; font-size: 14px; line-height: 1.52;
+      white-space: pre-wrap; word-break: break-word; color: #191919;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
     }
-    .b-me { background: var(--me-bg); color: #191f28; border-top-right-radius: 4px; }
-    .b-muse { background: var(--muse-bg); border: 1px solid var(--muse-border); border-top-left-radius: 4px; }
-    .b-pickle { background: var(--pickle-bg); border: 1px solid var(--pickle-border); border-top-left-radius: 4px; }
-    .b-gemini { background: var(--gemini-bg); border: 1px solid var(--gemini-border); border-top-left-radius: 4px; }
+    .b-me { background: #FEE500; color: #191919; border-top-right-radius: 3px; }
+    .b-muse { background: #FFFFFF; border-top-left-radius: 3px; }
+    .b-pickle { background: #FFFFFF; border-top-left-radius: 3px; }
+    .b-gemini { background: #FFFFFF; border-top-left-radius: 3px; }
 
     .relay-pill {
-      align-self: center; font-size: 11px; color: #475569; background: rgba(255,255,255,0.85);
-      border: 1px solid #cbd5e1; border-radius: 999px; padding: 3px 10px; margin: 2px 0;
+      align-self: center; font-size: 11px; color: #334155; background: rgba(255,255,255,0.72);
+      border-radius: 999px; padding: 4px 12px; margin: 2px 0;
     }
-    .time-txt { font-size: 10px; color: #8b95a1; }
+    .time-txt { font-size: 10px; color: #4A5562; }
 
     /* Directive panel */
     .directive-box {
       padding: 12px; display: flex; flex-direction: column; gap: 10px;
-      flex: 1; overflow-y: auto; background: #f8f9fb;
+      flex: 1; overflow-y: auto; background: #EBF1F6;
     }
     .card {
       background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
@@ -167,23 +173,23 @@
       border: 1px solid var(--border); background: #fff; color: var(--sub);
       border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .turn-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .turn-pill.active { background: #FEE500; color: #3C1E1E; border-color: #E5CE00; }
 
     .mention-row { display: flex; gap: 5px; overflow-x: auto; }
     .mention-chip {
-      border: 1px solid var(--border); background: #fafbfc; border-radius: 999px;
-      padding: 2px 8px; font-size: 11px; color: var(--sub); cursor: pointer;
+      border: 1px solid #E2E8F0; background: #F8FAFC; border-radius: 999px;
+      padding: 3px 9px; font-size: 11px; color: #475569; cursor: pointer;
     }
     .input-row { display: flex; gap: 6px; align-items: flex-end; }
     textarea {
-      flex: 1; resize: none; border: 1px solid var(--border); border-radius: 12px;
-      padding: 9px 11px; font-size: 14px; font-family: inherit; max-height: 92px; min-height: 40px;
-      outline: none;
+      flex: 1; resize: none; border: 1px solid #E2E8F0; background: #F5F6F8; border-radius: 16px;
+      padding: 9px 13px; font-size: 14px; font-family: inherit; max-height: 92px; min-height: 40px;
+      outline: none; color: #191919;
     }
-    textarea:focus { border-color: var(--accent); }
+    textarea:focus { border-color: #E5CE00; background: #FFFFFF; }
     .send-btn {
-      background: var(--accent); color: #fff; border: none; border-radius: 12px;
-      padding: 0 14px; height: 40px; font-size: 14px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+      background: #FEE500; color: #3C1E1E; border: none; border-radius: 14px;
+      padding: 0 15px; height: 40px; font-size: 14px; font-weight: 700; cursor: pointer; flex-shrink: 0;
     }
     .send-btn:disabled { opacity: 0.5; }
   </style>
