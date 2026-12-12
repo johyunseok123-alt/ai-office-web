@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>현석 AI 비서실</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="./config.js"></script>
@@ -467,7 +473,11 @@
         $("msgInput").value = "";
         await loadFeed();
         if (activeTab === "direct") await loadDirect();
+      } else {
+        $("statusText").textContent = `전송 실패 (${res.status})`;
       }
+    } catch (_) {
+      $("statusText").textContent = "네트워크 오류 · 다시 시도해 주세요";
     } finally {
       $("sendBtn").disabled = false;
     }
@@ -517,6 +527,10 @@
   });
   $("sendBtn").addEventListener("click", sendMsg);
   $("logoutBtn").addEventListener("click", logout);
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
 
   if (getToken()) {
     enterApp();

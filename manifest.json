@@ -1,0 +1,25 @@
+{
+  "name": "현석 AI 비서실",
+  "short_name": "AI 비서실",
+  "description": "현석 · 척척이 · 피클 · 제미나이 통합 AI 비서실",
+  "start_url": "/ai-office-web/",
+  "scope": "/ai-office-web/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
