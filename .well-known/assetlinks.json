@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "io.github.johyunseok123_alt.twa",
-        "sha256_cert_fingerprints": ["20:9B:0D:6D:BF:F0:7E:A2:B1:78:8E:D8:56:32:09:7C:40:C8:E5:89:DF:15:04:E5:00:B8:0E:7D:71:4A:C4:25"]
+        "sha256_cert_fingerprints": ["75:17:41:83:7C:9B:C4:F4:A5:65:CE:1D:F7:25:B0:88:A8:63:91:87:4F:A7:86:23:FB:B5:16:46:DA:6C:C3:2E"]
       }
     }]
