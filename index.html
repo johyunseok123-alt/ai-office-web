@@ -266,7 +266,14 @@
         <button class="mention-chip" data-mention="@피클 ">@피클</button>
         <button class="mention-chip" data-mention="@제미나이 ">@제미나이</button>
       </div>
+      <div id="imgPreviewWrap" class="hidden" style="display:flex;align-items:center;gap:8px;padding:4px 6px;background:#F8FAFC;border-radius:10px;border:1px solid #E2E8F0;">
+        <img id="imgPreview" style="width:44px;height:44px;object-fit:cover;border-radius:8px;" />
+        <span style="font-size:12px;color:#475569;flex:1;">사진 첨부됨 (제품명·최저가 자동 조회)</span>
+        <button id="imgClearBtn" style="border:none;background:#E2E8F0;color:#334155;border-radius:999px;width:22px;height:22px;font-size:12px;cursor:pointer;">✕</button>
+      </div>
       <div class="input-row">
+        <input type="file" id="imgInput" accept="image/*" style="display:none;" />
+        <button id="imgBtn" title="사진 첨부" style="background:#F1F5F9;border:1px solid #CBD5E1;border-radius:12px;height:40px;padding:0 11px;font-size:16px;cursor:pointer;flex-shrink:0;">📷</button>
         <textarea id="msgInput" rows="1" placeholder="메시지나 지시 내용을 입력하세요"></textarea>
         <button class="send-btn" id="sendBtn">전송</button>
       </div>
@@ -390,7 +397,7 @@
     return d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
   }
 
-  function appendMsg(container, who, text, timeStr, badgeText) {
+  function appendMsg(container, who, text, timeStr, badgeText, imageData) {
     const m = META[who] || META["agent-room"];
     const row = document.createElement("div");
     row.className = "msg-row" + (m.right ? " right" : "");
@@ -404,7 +411,18 @@
         </div>
         <div class="bubble ${m.bCls}"></div>
       </div>`;
-    row.querySelector(".bubble").textContent = text;
+    const bubble = row.querySelector(".bubble");
+    if (imageData) {
+      const img = document.createElement("img");
+      img.src = imageData;
+      img.style.cssText = "display:block;max-width:210px;max-height:220px;border-radius:10px;margin-bottom:6px;object-fit:cover;";
+      bubble.appendChild(img);
+    }
+    if (text) {
+      const span = document.createElement("span");
+      span.textContent = text;
+      bubble.appendChild(span);
+    }
     container.appendChild(row);
   }
 
@@ -426,7 +444,7 @@
         const userKey = isMeeting ? `m:${it.meeting_id}` : `s:${cleanTopic}`;
         const prevMs = lastSeenByText[userKey] ?? -1;
         if (prevMs < 0 || (!isMeeting && Math.abs(tsMs - prevMs) > 30000)) {
-          appendMsg(feed, "web", cleanTopic, fmtTime(it.created_at), badge);
+          appendMsg(feed, "web", cleanTopic, fmtTime(it.created_at), badge, it.image_data);
           lastSeenByText[userKey] = tsMs;
         }
       } else if (isMeeting) {
@@ -483,20 +501,69 @@
     } catch (_) {}
   }
 
+  let pendingImageData = null;
+
+  function compressImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 800;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.72));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  $("imgBtn").addEventListener("click", () => $("imgInput").click());
+  $("imgClearBtn").addEventListener("click", () => {
+    pendingImageData = null;
+    $("imgInput").value = "";
+    $("imgPreviewWrap").classList.add("hidden");
+  });
+  $("imgInput").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      pendingImageData = await compressImageFile(file);
+      $("imgPreview").src = pendingImageData;
+      $("imgPreviewWrap").classList.remove("hidden");
+    } catch (_) {
+      $("statusText").textContent = "이미지 처리 실패 · 다른 사진으로 시도해 주세요";
+    }
+  });
+
   async function sendMsg() {
-    const txt = $("msgInput").value.trim();
-    if (!txt) return;
+    let txt = $("msgInput").value.trim();
+    if (!txt && !pendingImageData) return;
+    if (!txt && pendingImageData) txt = "이 사진 제품명, 특징, 최저가 찾아 줘";
     $("sendBtn").disabled = true;
     try {
       const payload = activeTab === "direct"
-        ? { message: txt, source: $("directTarget").value, meeting_turns: 1 }
-        : { message: txt, source: "agent-room", meeting_turns: mode === "meeting" ? meetingTurns : 1 };
+        ? { message: txt, source: $("directTarget").value, meeting_turns: 1, ...(pendingImageData ? { image_data: pendingImageData } : {}) }
+        : { message: txt, source: "agent-room", meeting_turns: mode === "meeting" ? meetingTurns : 1, ...(pendingImageData ? { image_data: pendingImageData } : {}) };
       const res = await apiFetch("/api/muse-chat/send", {
         method: "POST",
         body: JSON.stringify(payload),
       });
       if (res.ok) {
         $("msgInput").value = "";
+        pendingImageData = null;
+        $("imgInput").value = "";
+        $("imgPreviewWrap").classList.add("hidden");
         await loadFeed();
         if (activeTab === "direct") await loadDirect();
       } else {
